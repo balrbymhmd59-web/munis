@@ -127,7 +127,7 @@
       input.placeholder = "اسمك";
       input.style.cssText = "flex:1;padding:12px 13px;border-radius:13px;background:#12101f;border:1px solid rgba(255,255,255,.1);color:#f3f1fb;font-size:14px;outline:none";
       const btn = el("button", "icon-btn", "يلا");
-      btn.style.cssText = "width:auto;padding:0 16px;background:linear-gradient(120deg,#8b7bff,#5b45e0);border:0;font-weight:800;font-size:13px";
+      btn.style.cssText = "width:auto;min-width:64px;padding:0 14px;background:linear-gradient(120deg,#8b7bff,#5b45e0);border:0;font-weight:800;font-size:13px;white-space:nowrap";
       btn.onclick = () => {
         const v = input.value.trim();
         if (!v) return toast("اكتب اسمك الأول");
@@ -199,7 +199,7 @@
         card.href = "#/c/" + c.id;
         card.innerHTML = `
           <div class="art">${avatarHTML(c)}</div>
-          ${hasChat ? '<span class="badge live">فتحت معاه</span>' : `<span class="badge">${esc(c.genre)}</span>`}
+          ${hasChat ? '<span class="badge live">محادثة</span>' : `<span class="badge">${esc(c.genre)}</span>`}
           <div class="meta"><h3>${esc(c.name)}</h3><p>${esc(c.tagline)}</p></div>`;
         wrap.appendChild(card);
       });

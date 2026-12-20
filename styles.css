@@ -150,10 +150,11 @@ input, textarea { font-family: inherit; }
 .char-card .art svg { width: 100%; height: 100%; display: block; }
 .char-card .art::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(to top, rgba(10, 9, 18, 0.9) 4%, transparent 52%);
+  background: linear-gradient(to top, rgba(10, 9, 18, 0.55) 2%, transparent 45%);
 }
-.char-card .meta { position: absolute; inset-inline: 0; bottom: 0; padding: 12px 11px 12px; }
+.char-card .meta { position: static; padding: 10px 12px 12px; background: var(--card); }
 .char-card .meta h3 { margin: 0; font-size: 14.5px; font-weight: 800; }
+.char-card .meta p { min-height: 32px; }
 .char-card .meta p {
   margin: 2px 0 0; font-size: 11.5px; color: #b9b4d2; line-height: 1.4;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
