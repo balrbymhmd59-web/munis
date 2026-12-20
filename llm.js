@@ -17,10 +17,12 @@
       id: "kilo",
       label: "Kilo Gateway (مجاني)",
       url: "https://ai-gateway.kilo.ai/api/v1/chat/completions",
+      // kilo-auto بيدوّر على موديلات مجانية كويسة في العربي، والباقي احتياطي
       models: [
+        "kilo-auto/free",
+        "openrouter/free",
         "nvidia/nemotron-3.5-lightning:free",
-        "upstage/solar-mini-4-5-free",
-        "kilo-auto/free"
+        "upstage/solar-mini-4-5-free"
       ]
     },
     {
@@ -61,7 +63,8 @@
           model,
           messages,
           temperature: opts.temperature != null ? opts.temperature : 0.9,
-          max_tokens: opts.maxTokens || 260,
+          // موديلات كتير بتفكر الأول (reasoning) فالميزانية لازم تكون مريحة
+          max_tokens: opts.maxTokens || 900,
           presence_penalty: 0.4,
           frequency_penalty: 0.3
         })

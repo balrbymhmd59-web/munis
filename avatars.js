@@ -2,108 +2,108 @@
    مونس — رسّام الصور الرمزية (SVG)
    كل شخصية ليها صورة متولّدة من بياناتها، مش صورة خارجية.
    ده بيخلي التطبيق خفيف وسريع، وكل شخصية أصلية 100%.
-   لو عايز تغيّر شكل شخصية: عدّل باراميترات avatar في characters.js
+   عايز تغيّر شكل شخصية؟ عدّل باراميترات avatar في characters.js
    ============================================================ */
 
 (function () {
   const NS = "http://www.w3.org/2000/svg";
 
-  // دالة صغيرة تبني عنصر SVG بسهولة
   function el(name, attrs) {
     const node = document.createElementNS(NS, name);
     for (const k in attrs) node.setAttribute(k, attrs[k]);
     return node;
   }
 
-  // ضوء خفيف فوق الراس عشان الصورة تبان أعمق
-  function glow(cx, cy, r, color) {
-    return el("circle", { cx, cy, r, fill: color, opacity: "0.18" });
+  // تفتيح/تغميق لون بسيط (عشان نعمل ظلال من نفس لون البشرة)
+  function shade(hex, amt) {
+    const h = hex.replace("#", "");
+    const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
+    let r = (n >> 16) + amt, g = ((n >> 8) & 255) + amt, b = (n & 255) + amt;
+    r = Math.max(0, Math.min(255, r));
+    g = Math.max(0, Math.min(255, g));
+    b = Math.max(0, Math.min(255, b));
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
   }
 
-  // ---------- الشعر: أشكال مختلفة ----------
+  // ---------- الشعر (الطبقة الخلفية) ----------
   function hairBack(a) {
     const g = el("g", {});
-    switch (a.hairStyle) {
-      case "long":
-        g.appendChild(el("path", {
-          d: "M78 96c0-34 18-54 42-54s42 20 42 54c0 22 6 46 10 62h-28c-6-16-8-38-8-52-4 8-10 12-16 12s-12-4-16-12c0 14-2 36-8 52H68c4-16 10-40 10-62z",
-          fill: a.hair
-        }));
-        break;
-      case "bob":
-        g.appendChild(el("path", {
-          d: "M76 100c0-36 20-58 44-58s44 22 44 58c0 14 2 26 4 34-8 4-18 6-26 4 2-14 0-30-2-40-6 8-12 12-20 12s-14-4-20-12c-2 10-4 26-2 40-8 2-18 0-26-4 2-8 4-20 4-34z",
-          fill: a.hair
-        }));
-        break;
-      case "wrap":
-        // طرحة: غطاء واسع حوالين الراس والرقبة
-        g.appendChild(el("path", {
-          d: "M120 40c-30 0-52 24-52 58 0 20 2 34 2 50 0 12-2 22-6 30 16 8 34 10 56 10s40-2 56-10c-4-8-6-18-6-30 0-16 2-30 2-50 0-34-22-58-52-58z",
-          fill: a.wrapColor || a.hair
-        }));
-        break;
-      case "bun":
-        g.appendChild(el("circle", { cx: 120, cy: 44, r: 18, fill: a.hair }));
-        g.appendChild(el("path", {
-          d: "M80 104c0-32 18-52 40-52s40 20 40 52c0 10 2 18 4 24-8 2-16 2-22 0 2-10 0-22-2-30-6 8-12 10-20 10s-14-2-20-10c-2 8-4 20-2 30-6 2-14 2-22 0 2-6 4-14 4-24z",
-          fill: a.hair
-        }));
-        break;
-      case "curly":
-        g.appendChild(el("path", { d: "M78 100c0-34 18-56 42-56s42 22 42 56v18H78z", fill: a.hair }));
-        [[86, 62], [104, 50], [124, 48], [144, 56], [156, 74], [82, 82], [158, 92]].forEach(([x, y]) =>
-          g.appendChild(el("circle", { cx: x, cy: y, r: 12, fill: a.hair }))
-        );
-        break;
-      case "short":
-        g.appendChild(el("path", { d: "M84 98c0-30 16-50 36-50s36 20 36 50c0 6 0 12-2 16H86c-2-4-2-10-2-16z", fill: a.hair }));
-        break;
-      case "none":
-      default:
-        break;
+    const style = a.hairStyle;
+    if (style === "long") {
+      g.appendChild(el("path", {
+        d: "M82 104c0-32 17-52 38-52s38 20 38 52c0 34 5 60 9 78H73c4-18 9-44 9-78z",
+        fill: a.hair
+      }));
+    } else if (style === "bob") {
+      g.appendChild(el("path", {
+        d: "M82 104c0-32 17-52 38-52s38 20 38 52c0 16 3 30 6 40-9 5-21 7-30 4 3-16 1-34-1-44-4 8-10 12-13 12s-9-4-13-12c-2 10-4 28-1 44-9 3-21 1-30-4 3-10 6-24 6-40z",
+        fill: a.hair
+      }));
+    } else if (style === "bun") {
+      g.appendChild(el("circle", { cx: 120, cy: 52, r: 17, fill: a.hair }));
+      g.appendChild(el("path", {
+        d: "M84 106c0-30 16-50 36-50s36 20 36 50c0 10 2 18 4 24-8 3-17 3-24 1 2-12 1-24-1-32-4 8-9 11-15 11s-11-3-15-11c-2 8-3 20-1 32-7 2-16 2-24-1 2-6 4-14 4-24z",
+        fill: a.hair
+      }));
+    } else if (style === "curly") {
+      g.appendChild(el("path", { d: "M80 104c0-32 18-52 40-52s40 20 40 52v22H80z", fill: a.hair }));
+      [[86, 70, 13], [104, 56, 13], [124, 52, 13], [144, 60, 13], [158, 78, 12], [82, 90, 11], [160, 96, 11]]
+        .forEach(([x, y, r]) => g.appendChild(el("circle", { cx: x, cy: y, r, fill: a.hair })));
+    } else if (style === "short") {
+      g.appendChild(el("path", { d: "M86 102c0-28 15-46 34-46s34 18 34 46c0 6 0 12-2 16H88c-2-4-2-10-2-16z", fill: a.hair }));
+    } else if (style === "wrap") {
+      // طرحة: غطاء بيدور حوالين الراس والرقبة
+      g.appendChild(el("path", {
+        d: "M120 52c-30 0-50 24-50 56 0 20 1 34 1 50 0 14-3 26-8 36 18 9 37 12 57 12s39-3 57-12c-5-10-8-22-8-36 0-16 1-30 1-50 0-32-20-56-50-56z",
+        fill: a.wrapColor || a.hair
+      }));
+      g.appendChild(el("path", {
+        d: "M120 52c-30 0-50 24-50 56 0 6 0 12 1 18 6-26 24-44 49-44s43 18 49 44c1-6 1-12 1-18 0-32-20-56-50-56z",
+        fill: shade(a.wrapColor || a.hair, 26),
+        opacity: "0.55"
+      }));
     }
     return g;
   }
 
-  // ---------- الشعر الأمامي (الغرة) ----------
+  // ---------- الشعر (الطبقة الأمامية: الغرة) ----------
   function hairFront(a) {
-    if (["long", "bob", "bun", "curly", "short"].indexOf(a.hairStyle) === -1) return el("g", {});
     const g = el("g", {});
-    const shape = {
-      long: "M88 92c4-18 16-28 32-28s28 10 32 28c-8-8-18-12-32-12s-24 4-32 12z",
-      bob: "M88 92c4-18 16-28 32-28s28 10 32 28c-8-8-18-12-32-12s-24 4-32 12z",
-      bun: "M92 92c4-16 14-26 28-26s24 10 28 26c-8-8-16-12-28-12s-20 4-28 12z",
-      curly: "M90 90c6-16 18-24 30-24s24 8 30 24c-10-6-20-8-30-8s-20 2-30 8z",
-      short: "M92 90c6-14 16-22 28-22s22 8 28 22c-8-6-18-8-28-8s-20 2-28 8z"
-    }[a.hairStyle];
-    g.appendChild(el("path", { d: shape, fill: a.hair, opacity: "0.92" }));
+    const style = a.hairStyle;
+    if (["long", "bob", "bun", "curly", "short"].indexOf(style) === -1) return g;
+    // غرة متعرجة بسيطة فوق الجبهة
+    g.appendChild(el("path", {
+      d: "M87 96c2-22 15-38 33-38s31 16 33 38c-3-9-9-15-16-18-5 9-11 13-17 13s-12-4-17-13c-7 3-13 9-16 18z",
+      fill: a.hair
+    }));
+    // لمعة خفيفة في الشعر
+    g.appendChild(el("path", {
+      d: "M100 74c6-8 14-12 22-12",
+      stroke: "#ffffff",
+      "stroke-width": 4,
+      "stroke-linecap": "round",
+      fill: "none",
+      opacity: "0.16"
+    }));
     return g;
   }
 
-  // ---------- الإكسسوارات ----------
+  // ---------- إكسسوارات ----------
   function accessory(a) {
     const g = el("g", {});
-    switch (a.accessory) {
-      case "glasses":
-        g.appendChild(el("rect", { x: 92, y: 108, width: 22, height: 17, rx: 7, fill: "none", stroke: "#1a1726", "stroke-width": 2.5, opacity: "0.85" }));
-        g.appendChild(el("rect", { x: 126, y: 108, width: 22, height: 17, rx: 7, fill: "none", stroke: "#1a1726", "stroke-width": 2.5, opacity: "0.85" }));
-        g.appendChild(el("path", { d: "M114 116h12", stroke: "#1a1726", "stroke-width": 2.5, opacity: "0.85" }));
-        break;
-      case "headphones":
-        g.appendChild(el("path", { d: "M84 106c0-22 16-38 36-38s36 16 36 38", fill: "none", stroke: a.accent, "stroke-width": 6, "stroke-linecap": "round" }));
-        g.appendChild(el("rect", { x: 74, y: 100, width: 14, height: 26, rx: 7, fill: a.accent }));
-        g.appendChild(el("rect", { x: 152, y: 100, width: 14, height: 26, rx: 7, fill: a.accent }));
-        break;
-      case "earrings":
-        g.appendChild(el("circle", { cx: 88, cy: 128, r: 4.5, fill: a.accent }));
-        g.appendChild(el("circle", { cx: 152, cy: 128, r: 4.5, fill: a.accent }));
-        break;
-      case "scarf":
-        g.appendChild(el("path", { d: "M96 152c8 8 16 11 24 11s16-3 24-11c4 6 6 12 6 18-10 8-20 11-30 11s-20-3-30-11c0-6 2-12 6-18z", fill: a.accent, opacity: "0.9" }));
-        break;
-      default:
-        break;
+    if (a.accessory === "glasses") {
+      g.appendChild(el("rect", { x: 90, y: 100, width: 24, height: 19, rx: 8, fill: "none", stroke: "#151221", "stroke-width": 2.6, opacity: "0.8" }));
+      g.appendChild(el("rect", { x: 126, y: 100, width: 24, height: 19, rx: 8, fill: "none", stroke: "#151221", "stroke-width": 2.6, opacity: "0.8" }));
+      g.appendChild(el("path", { d: "M114 109h12", stroke: "#151221", "stroke-width": 2.6, opacity: "0.8" }));
+    } else if (a.accessory === "headphones") {
+      g.appendChild(el("path", { d: "M84 100c0-22 16-38 36-38s36 16 36 38", fill: "none", stroke: a.accent, "stroke-width": 6, "stroke-linecap": "round" }));
+      g.appendChild(el("rect", { x: 73, y: 94, width: 14, height: 28, rx: 7, fill: a.accent }));
+      g.appendChild(el("rect", { x: 153, y: 94, width: 14, height: 28, rx: 7, fill: a.accent }));
+    } else if (a.accessory === "earrings") {
+      g.appendChild(el("circle", { cx: 84, cy: 122, r: 4.5, fill: a.accent }));
+      g.appendChild(el("circle", { cx: 156, cy: 122, r: 4.5, fill: a.accent }));
+    } else if (a.accessory === "scarf") {
+      g.appendChild(el("path", { d: "M100 150c7 7 13 10 20 10s13-3 20-10c4 5 6 10 6 15-9 7-17 10-26 10s-17-3-26-10c0-5 2-10 6-15z", fill: a.accent, opacity: "0.92" }));
     }
     return g;
   }
@@ -112,16 +112,16 @@
   function extras(a) {
     const g = el("g", {});
     if (a.extras === "antenna") {
-      g.appendChild(el("path", { d: "M120 58v-14", stroke: a.accent, "stroke-width": 3, "stroke-linecap": "round" }));
-      g.appendChild(el("circle", { cx: 120, cy: 40, r: 5, fill: a.accent }));
-    }
-    if (a.extras === "catEars") {
-      g.appendChild(el("path", { d: "M92 66l-6-24 26 10z", fill: a.hair }));
-      g.appendChild(el("path", { d: "M148 66l6-24-26 10z", fill: a.hair }));
-    }
-    if (a.extras === "horns") {
-      g.appendChild(el("path", { d: "M100 60c-6-8-8-16-6-22 8 4 14 10 16 18z", fill: a.accent }));
-      g.appendChild(el("path", { d: "M140 60c6-8 8-16 6-22-8 4-14 10-16 18z", fill: a.accent }));
+      g.appendChild(el("path", { d: "M120 56V42", stroke: a.accent, "stroke-width": 3, "stroke-linecap": "round" }));
+      g.appendChild(el("circle", { cx: 120, cy: 38, r: 5.5, fill: a.accent }));
+    } else if (a.extras === "catEars") {
+      g.appendChild(el("path", { d: "M94 66 86 40l26 12z", fill: a.hair }));
+      g.appendChild(el("path", { d: "M146 66l8-26-26 12z", fill: a.hair }));
+      g.appendChild(el("path", { d: "M97 62l-4-12 12 6z", fill: a.accent, opacity: "0.75" }));
+      g.appendChild(el("path", { d: "M143 62l4-12-12 6z", fill: a.accent, opacity: "0.75" }));
+    } else if (a.extras === "horns") {
+      g.appendChild(el("path", { d: "M104 60c-8-8-10-18-8-24 9 5 15 12 18 21z", fill: a.accent }));
+      g.appendChild(el("path", { d: "M136 60c8-8 10-18 8-24-9 5-15 12-18 21z", fill: a.accent }));
     }
     return g;
   }
@@ -129,70 +129,89 @@
   // ---------- الوجه ----------
   function face(a) {
     const g = el("g", {});
+
     if (a.type === "robot") {
-      // راس مربّع بحواف دايرية + شاشة عيون
-      g.appendChild(el("rect", { x: 84, y: 66, width: 72, height: 76, rx: 24, fill: a.skin }));
-      g.appendChild(el("rect", { x: 94, y: 88, width: 52, height: 30, rx: 15, fill: "#161222", opacity: "0.9" }));
-      g.appendChild(el("circle", { cx: 110, cy: 103, r: 5, fill: a.accent }));
-      g.appendChild(el("circle", { cx: 130, cy: 103, r: 5, fill: a.accent }));
-      g.appendChild(el("path", { d: "M108 128q12 8 24 0", stroke: "#161222", "stroke-width": 3, fill: "none", "stroke-linecap": "round", opacity: "0.75" }));
-      g.appendChild(el("circle", { cx: 84, cy: 104, r: 6, fill: a.accent, opacity: "0.55" }));
-      g.appendChild(el("circle", { cx: 156, cy: 104, r: 6, fill: a.accent, opacity: "0.55" }));
+      g.appendChild(el("rect", { x: 86, y: 64, width: 68, height: 78, rx: 24, fill: a.skin }));
+      g.appendChild(el("rect", { x: 95, y: 88, width: 50, height: 30, rx: 15, fill: "#171326", opacity: "0.92" }));
+      g.appendChild(el("circle", { cx: 111, cy: 103, r: 5.5, fill: a.accent }));
+      g.appendChild(el("circle", { cx: 129, cy: 103, r: 5.5, fill: a.accent }));
+      g.appendChild(el("path", { d: "M108 126q12 9 24 0", stroke: "#171326", "stroke-width": 3.2, fill: "none", "stroke-linecap": "round", opacity: "0.8" }));
+      g.appendChild(el("circle", { cx: 86, cy: 104, r: 6, fill: a.accent, opacity: "0.5" }));
+      g.appendChild(el("circle", { cx: 154, cy: 104, r: 6, fill: a.accent, opacity: "0.5" }));
+      g.appendChild(el("path", { d: "M104 132h32", stroke: a.accent, "stroke-width": 2, opacity: "0.35" }));
       return g;
     }
-    // راس إنسان
-    g.appendChild(el("ellipse", { cx: 120, cy: 112, rx: 38, ry: 44, fill: a.skin }));
+
+    // رقبة
+    g.appendChild(el("path", { d: "M110 138h20v16c0 4-4 6-10 6s-10-2-10-6z", fill: shade(a.skin, -14) }));
+    // راس
+    g.appendChild(el("ellipse", { cx: 120, cy: 106, rx: 36, ry: 42, fill: a.skin }));
+    // ظل خفيف على جانب الوش
+    g.appendChild(el("ellipse", { cx: 104, cy: 112, rx: 20, ry: 30, fill: shade(a.skin, -10), opacity: "0.25" }));
     // ودان
-    g.appendChild(el("ellipse", { cx: 83, cy: 116, rx: 6, ry: 9, fill: a.skin }));
-    g.appendChild(el("ellipse", { cx: 157, cy: 116, rx: 6, ry: 9, fill: a.skin }));
+    g.appendChild(el("ellipse", { cx: 84, cy: 112, rx: 6, ry: 9, fill: shade(a.skin, -6) }));
+    g.appendChild(el("ellipse", { cx: 156, cy: 112, rx: 6, ry: 9, fill: shade(a.skin, -6) }));
     // خدود
-    g.appendChild(el("circle", { cx: 100, cy: 128, r: 8, fill: "#ff8f8f", opacity: "0.22" }));
-    g.appendChild(el("circle", { cx: 140, cy: 128, r: 8, fill: "#ff8f8f", opacity: "0.22" }));
+    g.appendChild(el("ellipse", { cx: 101, cy: 122, rx: 8, ry: 5, fill: "#ff8f8f", opacity: "0.28" }));
+    g.appendChild(el("ellipse", { cx: 139, cy: 122, rx: 8, ry: 5, fill: "#ff8f8f", opacity: "0.28" }));
     // عيون
-    [104, 136].forEach((x) => {
-      g.appendChild(el("ellipse", { cx: x, cy: 116, rx: 6.5, ry: 7.5, fill: a.eyes || "#241a2e" }));
-      g.appendChild(el("circle", { cx: x + 2, cy: 113, r: 2.2, fill: "#ffffff", opacity: "0.9" }));
+    [105, 135].forEach((x) => {
+      g.appendChild(el("ellipse", { cx: x, cy: 108, rx: 7, ry: 8.4, fill: "#ffffff", opacity: "0.92" }));
+      g.appendChild(el("circle", { cx: x, cy: 109, r: 4.4, fill: a.eyes || "#2a1f36" }));
+      g.appendChild(el("circle", { cx: x - 1.6, cy: 106.4, r: 1.7, fill: "#ffffff" }));
+      g.appendChild(el("circle", { cx: x + 1.8, cy: 111, r: 1, fill: "#ffffff", opacity: "0.7" }));
+      // رمش
+      g.appendChild(el("path", { d: `M${x - 8} 100.5q8-4 16 0`, stroke: a.eyes || "#2a1f36", "stroke-width": 2.2, fill: "none", "stroke-linecap": "round", opacity: "0.75" }));
     });
     // حواجب
-    g.appendChild(el("path", { d: "M97 103q7-5 14-1", stroke: a.hair, "stroke-width": 3, fill: "none", "stroke-linecap": "round", opacity: "0.85" }));
-    g.appendChild(el("path", { d: "M129 102q7-4 14 1", stroke: a.hair, "stroke-width": 3, fill: "none", "stroke-linecap": "round", opacity: "0.85" }));
-    // مناخير وبوز
-    g.appendChild(el("path", { d: "M120 122v6", stroke: "#00000022", "stroke-width": 2.5, "stroke-linecap": "round" }));
-    g.appendChild(el("path", { d: "M110 136q10 9 20 0", stroke: a.eyes || "#241a2e", "stroke-width": 3, fill: "none", "stroke-linecap": "round", opacity: "0.8" }));
+    g.appendChild(el("path", { d: "M96 94q9-5 17 0", stroke: a.hair, "stroke-width": 3, fill: "none", "stroke-linecap": "round", opacity: "0.9" }));
+    g.appendChild(el("path", { d: "M127 94q8-5 17 0", stroke: a.hair, "stroke-width": 3, fill: "none", "stroke-linecap": "round", opacity: "0.9" }));
+    // مناخير
+    g.appendChild(el("path", { d: "M120 114v6q0 3-3 3", stroke: shade(a.skin, -34), "stroke-width": 2.2, fill: "none", "stroke-linecap": "round", opacity: "0.55" }));
+    // بوز
+    g.appendChild(el("path", { d: "M111 130q9 8 18 0", stroke: shade(a.skin, -70), "stroke-width": 2.8, fill: "none", "stroke-linecap": "round", opacity: "0.8" }));
     return g;
   }
 
   // ---------- الجسم ----------
   function body(a) {
     const g = el("g", {});
-    g.appendChild(el("path", { d: "M120 168c-26 0-48 12-56 30-3 7-5 14-6 22h124c-1-8-3-15-6-22-8-18-30-30-56-30z", fill: a.cloth }));
+    g.appendChild(el("path", { d: "M120 156c-28 0-50 14-58 34-3 8-5 16-6 26h128c-1-10-3-18-6-26-8-20-30-34-58-34z", fill: a.cloth }));
     // ياقة
-    g.appendChild(el("path", { d: "M108 170q12 12 24 0", stroke: a.accent, "stroke-width": 4, fill: "none", "stroke-linecap": "round", opacity: "0.75" }));
+    g.appendChild(el("path", { d: "M106 160q14 14 28 0", stroke: a.accent, "stroke-width": 4.5, fill: "none", "stroke-linecap": "round", opacity: "0.8" }));
+    // ظل تحت الرقبة
+    g.appendChild(el("path", { d: "M108 158h24v10c-8 6-16 6-24 0z", fill: "#000000", opacity: "0.18" }));
     return g;
   }
 
   /**
-   * توليد صورة SVG كاملة لشخصية.
+   * صورة SVG كاملة لشخصية.
    * @param {Object} a باراميترات الصورة
    * @param {string} id معرّف فريد للتدرّج
    */
   function avatar(a, id) {
     const svg = el("svg", { viewBox: "0 0 240 240", xmlns: NS, role: "img", "aria-hidden": "true" });
-    const gid = "bg-" + (id || Math.random().toString(36).slice(2));
+    const gid = "bg-" + (id || Math.random().toString(36).slice(2)).replace(/[^a-z0-9-]/gi, "");
 
     const defs = el("defs", {});
     const grad = el("linearGradient", { id: gid, x1: "0", y1: "0", x2: "1", y2: "1" });
     grad.appendChild(el("stop", { offset: "0%", "stop-color": a.bg[0] }));
     grad.appendChild(el("stop", { offset: "100%", "stop-color": a.bg[1] }));
     defs.appendChild(grad);
+    // هالة ناعمة ورا الراس
+    const rad = el("radialGradient", { id: gid + "-glow" });
+    rad.appendChild(el("stop", { offset: "0%", "stop-color": a.accent, "stop-opacity": "0.55" }));
+    rad.appendChild(el("stop", { offset: "100%", "stop-color": a.accent, "stop-opacity": "0" }));
+    defs.appendChild(rad);
     svg.appendChild(defs);
 
     svg.appendChild(el("rect", { width: 240, height: 240, fill: `url(#${gid})` }));
-    svg.appendChild(glow(120, 110, 86, a.accent));
-    // نجوم خفيفة في الخلفية
-    [[40, 44, 2.4], [196, 60, 2], [58, 186, 1.8], [190, 172, 2.2]].forEach(([x, y, r]) =>
-      svg.appendChild(el("circle", { cx: x, cy: y, r, fill: "#ffffff", opacity: "0.22" }))
-    );
+    svg.appendChild(el("circle", { cx: 120, cy: 110, r: 96, fill: `url(#${gid}-glow)`, opacity: "0.5" }));
+    svg.appendChild(el("circle", { cx: 120, cy: 110, r: 78, fill: "none", stroke: a.accent, "stroke-width": 1, opacity: "0.25" }));
+
+    // نجوم
+    [[42, 48, 2.4], [198, 62, 2], [56, 190, 1.8], [192, 176, 2.2], [120, 26, 1.6]]
+      .forEach(([x, y, r]) => svg.appendChild(el("circle", { cx: x, cy: y, r, fill: "#ffffff", opacity: "0.25" })));
 
     svg.appendChild(hairBack(a));
     svg.appendChild(extras(a));
@@ -203,7 +222,6 @@
     return svg;
   }
 
-  /** نفس الصورة لكن كنص SVG (للاستخدام في <img> أو التخزين) */
   function avatarMarkup(a, id) {
     return avatar(a, id).outerHTML;
   }

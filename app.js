@@ -524,7 +524,7 @@
 
     let reply = "";
     try {
-      const res = await LLM.chat(messages, { temperature: 0.92, maxTokens: profile.replyLength === "medium" ? 380 : 220 });
+      const res = await LLM.chat(messages, { temperature: 0.92, maxTokens: profile.replyLength === "medium" ? 1100 : 900 });
       reply = res.text;
     } catch (e) {
       reply = LLM.localReply(c);
