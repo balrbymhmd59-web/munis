@@ -18,10 +18,10 @@
     {
       id: "kilo",
       url: "https://ai-gateway.kilo.ai/api/v1/chat/completions",
-      // kilo-auto سريع ومقبول، والباقي احتياطي بجودة أعلى أو أسرع
+      // الترتيب بيتبدّل حسب اختيار الجودة في البروفايل (شوف modelsFor)
       models: [
-        "kilo-auto/free",
         "stealth/glyph-cluster",
+        "kilo-auto/free",
         "nvidia/nemotron-3.5-super-vl:free",
         "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
       ]
@@ -40,6 +40,24 @@
     "iphone", "android", "google", "youtube", "whatsapp", "facebook", "instagram",
     "netflix", "spotify", "github", "figma", "photoshop", "chatgpt", "openai"
   ]);
+
+  /**
+   * ترتيب الموديلات حسب اختيار المستخدم:
+   * high = أعلى جودة عربي (أبطأ شوية) | fast = أسرع رد (جودة أقل)
+   */
+  function modelsFor(provider) {
+    if (provider.id !== "kilo") return provider.models;
+    const profile = (window.MunisStore && window.MunisStore.profile()) || {};
+    if (profile.quality === "fast") {
+      return [
+        "kilo-auto/free",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "stealth/glyph-cluster",
+        "nvidia/nemotron-3.5-super-vl:free"
+      ];
+    }
+    return provider.models; // الافتراضي: جودة أعلى
+  }
 
   function customProvider() {
     const cfg = (window.MunisStore && window.MunisStore.profile()) || {};
@@ -152,7 +170,7 @@
     let best = null;
 
     for (const p of chain) {
-      for (const model of p.models) {
+      for (const model of modelsFor(p)) {
         if (tries >= MAX_ATTEMPTS) break;
         tries++;
         try {

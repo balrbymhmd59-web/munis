@@ -682,12 +682,24 @@
     lenField.appendChild(lenSelect);
     form.appendChild(lenField);
 
+    const qualityField = el("div", "field");
+    qualityField.innerHTML = `<label for="me-quality">جودة الردود</label>`;
+    const qualitySelect = el("select");
+    qualitySelect.id = "me-quality";
+    qualitySelect.innerHTML = `<option value="high">أعلى جودة عربي (أبطأ شوية)</option>
+      <option value="fast">أسرع رد</option>`;
+    qualitySelect.value = p.quality === "fast" ? "fast" : "high";
+    qualityField.appendChild(qualitySelect);
+    qualityField.appendChild(el("div", "hint", "«أعلى جودة» بياخد وقت أطول شوية في الرد، و«أسرع» بيرد بسرعة بجودة أقل."));
+    form.appendChild(qualityField);
+
     const saveBtn = el("button", "btn-primary", "احفظ");
     saveBtn.onclick = () => {
       Store.saveProfile({
         name: nameInput.value.trim(),
         about: aboutInput.value.trim(),
-        replyLength: lenSelect.value
+        replyLength: lenSelect.value,
+        quality: qualitySelect.value
       });
       toast("اتحفظ ✓");
     };
