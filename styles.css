@@ -368,6 +368,8 @@ input, textarea { font-family: inherit; }
 
 /* ---------- الشيت ---------- */
 .sheet { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.sheet[hidden] { display: none; }
+.toast[hidden] { display: none; }
 .sheet-backdrop { position: absolute; inset: 0; background: rgba(4, 3, 10, 0.66); backdrop-filter: blur(3px); animation: fade 0.2s ease; }
 .sheet-card {
   position: relative;
