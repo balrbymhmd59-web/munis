@@ -698,7 +698,7 @@
     const sound = el("div", "panel");
     const row = el("div", "switch-row");
     row.style.borderTop = "0";
-    row.innerHTML = `<div class="lbl"><b>صوت الشخصيات</b><span>ترد عليك بصوتها (لو المتصفح بيدعم العربي)</span></div>`;
+    row.innerHTML = `<div class="lbl"><b>صوت الشخصيات</b><span>لو الجهاز فيه صوت عربي بنستخدمه، وإلا بنشغّل صوت عربي أونلاين</span></div>`;
     const sw = el("button", "switch" + (p.voice ? " on" : ""));
     sw.setAttribute("aria-label", "تشغيل الصوت");
     sw.onclick = () => {
@@ -712,8 +712,7 @@
     const testBtn = el("button", "btn-ghost", "🎧 جرّب الصوت");
     testBtn.style.marginTop = "10px";
     testBtn.onclick = () => {
-      if (!Voice.available()) return toast("المتصفح مش بيدعم النطق");
-      if (!Voice.hasArabic()) toast("مفيش صوت عربي على الجهاز — هيستخدم أقرب صوت");
+      toast(Voice.hasArabic() ? "بنستخدم صوت جهازك" : "الجهاز ماعندوش صوت عربي — بنشغّل صوت أونلاين");
       Voice.speak("أهلاً بيك في مونس، أنا هنا ومستنيك.", { rate: 1, pitch: 1.05 });
     };
     sound.appendChild(testBtn);
@@ -777,7 +776,7 @@
 
     const about = el("div", "panel");
     about.innerHTML = `<h4>عن مونس</h4>
-      <p style="font-size:12.5px;color:#a49fbe;line-height:1.8">نسخة ١٫٠ — شخصيات خيالية أصلية، مفيش أي شخصيات أو صور منقولة من مكان تاني.<br>الردود بتتولّد لحظيًا، وممكن تحصل أخطاء في المعلومات أو التطابق مع الشخصية.</p>`;
+      <p style="font-size:12.5px;color:#a49fbe;line-height:1.8">نسخة ١٫٠ — شخصيات خيالية أصلية، مفيش أي شخصيات أو صور منقولة من مكان تاني.<br>الردود بتتولّد لحظيًا، وممكن تحصل أخطاء في المعلومات أو التطابق مع الشخصية.<br>الصوت: لو جهازك فيه صوت عربي بنستخدمه، وإلا نص الرد بيتبعت لخدمة تحويل نص لكلام مجانية عشان يتنطق.</p>`;
     view.appendChild(about);
   }
 
